@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Petualangan Bangun Datar & Angka</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', cursive, sans-serif;
+            background: linear-gradient(145deg, #87CEEB 0%, #b3e5fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+        }
+        .game-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 60px 60px 40px 40px;
+            padding: 24px 28px 32px;
+            box-shadow: 0 16px 40px rgba(0, 20, 30, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.2s;
+            position: relative;
+        }
+        /* HEADER */
+        .game-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 12px;
+        }
+        .mascot-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 241, 118, 0.5);
+            padding: 8px 20px 8px 12px;
+            border-radius: 50px;
+            backdrop-filter: blur(2px);
+        }
+        .mascot {
+            font-size: 3.2rem;
+            line-height: 1;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+            100% { transform: translateY(0px); }
+        }
+        .mascot-speech {
+            font-size: 1.1rem;
+            background: white;
+            padding: 6px 18px 6px 14px;
+            border-radius: 40px;
+            border: 2px dashed #2a6f8f;
+            color: #024d6e;
+            font-weight: bold;
+        }
+        .score-area {
+            background: #0b3b4f;
+            padding: 10px 22px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            box-shadow: inset 0 -3px 0 #6ab0d6;
+        }
+        .score-area span {
+            background: #f5d742;
+            color: #1d3c4b;
+            padding: 0 16px;
+            border-radius: 30px;
+            font-size: 1.7rem;
+            min-width: 60px;
+            text-align: center;
+        }
+        .progress-wrap {
+            width: 120px;
+            height: 12px;
+            background: #c0dcec;
+            border-radius: 30px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #fdd835;
+            border-radius: 30px;
+            transition: width 0.2s;
+        }
+        /* NAV / LEVEL */
+        .level-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        .level-btn {
+            background: #e3f0f9;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 80px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #035277;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 0 #a0c2d4;
+            flex: 1 0 auto;
+            max-width: 180px;
+            border: 2px solid transparent;
+        }
+        .level-btn.active {
+            background: #fdd835;
+            border-color: #f9a825;
+            transform: scale(1.02);
+            box-shadow: 0 6px 0 #b37b1e;
+        }
+        .level-btn:active { transform: translateY(3px); box-shadow: none; }
+        .level-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        /* MAIN GAME AREA */
+        .game-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            padding: 28px 20px;
+            min-height: 340px;
+            border: 2px solid white;
+        }
+        .question-box {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #024d6e;
+            text-align: center;
+            margin-bottom: 24px;
+            background: #dff0f9;
+            padding: 16px;
+            border-radius: 40px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            justify-items: center;
+            margin: 20px 0;
+        }
+        .option-item {
+            background: white;
+            border-radius: 80px;
+            padding: 16px 12px;
+            width: 100%;
+            max-width: 180px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #024d6e;
+            box-shadow: 0 6px 0 #9bb7c9;
+            cursor: pointer;
+            transition: 0.1s ease;
+            border: 3px solid #cfecff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .option-item:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #9bb7c9;
+        }
+        .option-item img, .option-item .shape-preview {
+            font-size: 3.5rem;
+            line-height: 1;
+        }
+        .option-item .label {
+            font-size: 1rem;
+            background: #eef7fc;
+            padding: 2px 14px;
+            border-radius: 40px;
+        }
+        .feedback-area {
+            margin: 20px 0 10px;
+            min-height: 60px;
+            text-align: center;
+            font-size: 1.6rem;
+        }
+        .action-btn {
+            background: #fdd835;
+            border: none;
+            font-size: 1.6rem;
+            font-weight: bold;
+            padding: 16px 40px;
+            border-radius: 80px;
+            color: #024d6e;
+            box-shadow: 0 6px 0 #b37b1e;
+            cursor: pointer;
+            transition: 0.07s linear;
+            margin: 8px;
+            border: 2px solid #ffe082;
+        }
+        .action-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #b37b1e;
+        }
+        .action-btn.secondary {
+            background: #b3dff0;
+            box-shadow: 0 6px 0 #6f9bb0;
+            color: #003952;
+        }
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .flex-center {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+        }
+        .summary-box {
+            background: #f5faff;
+            border-radius: 40px;
+            padding: 24px;
+            margin: 16px 0;
+            text-align: center;
+            border: 3px dashed #3b90b5;
+        }
+        .badge {
+            display: inline-block;
+            background: #fdd835;
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            margin: 4px;
+        }
+        /* dashboard */
+        .dashboard {
+            background: #f5faff;
+            border-radius: 40px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 3px solid #8fc5dd;
+        }
+        .dashboard table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .dashboard th {
+            background: #035277;
+            color: white;
+            padding: 10px;
+        }
+        .dashboard td {
+            padding: 10px;
+            border-bottom: 1px solid #b3d4e8;
+            text-align: center;
+        }
+        .bar-chart {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+        .bar-item {
+            background: #81c3e0;
+            height: 20px;
+            border-radius: 30px;
+            color: #003952;
+            font-weight: bold;
+            padding: 0 8px;
+            display: flex;
+            align-items: center;
+        }
+        .hidden { display: none; }
+        @media (max-width: 640px) {
+            .game-container { padding: 16px; }
+            .question-box { font-size: 1.4rem; }
+            .option-item { font-size: 1.2rem; }
+        }
+        /* shape icon */
+        .shape-icon {
+            display: inline-block;
+            width: 60px;
+            height: 60px;
+            background: #fdd835;
+            border-radius: 12px;
+            margin: 0 4px;
+        }
+        .shape-circle { border-radius: 50%; background: #f06292; }
+        .shape-triangle {
+            width: 0; height: 0;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-bottom: 60px solid #66bb6a;
+            background: transparent;
+        }
+        /* LOGIN OVERLAY */
+        .login-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(11, 59, 79, 0.88);
+            border-radius: 60px 60px 40px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 20px;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 40px;
+            padding: 36px 32px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 3px solid #fdd835;
+        }
+        .login-card .mascot {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .login-card h2 {
+            color: #024d6e;
+            margin-bottom: 6px;
+            font-size: 1.4rem;
+        }
+        .login-card p {
+            color: #035277;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+        }
+        .login-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 40px;
+            border: 3px solid #cfecff;
+            font-size: 1.1rem;
+            font-family: inherit;
+            text-align: center;
+            outline: none;
+            margin-bottom: 14px;
+            color: #024d6e;
+            font-weight: bold;
+        }
+        .login-input:focus {
+            border-color: #fdd835;
+        }
+        .login-error {
+            color: #d32f2f;
+            font-size: 0.9rem;
+            font-weight: bold;
+            min-height: 20px;
+            margin-bottom: 6px;
+        }
+        .user-badge {
+            background: #eef7fc;
+            padding: 4px 16px;
+            border-radius: 30px;
+            color: #024d6e;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        /* Pastikan overlay benar-benar hilang saat class .hidden ditambahkan,
+           tidak peduli urutan aturan CSS di atas (fix bug overlay tidak hilang) */
+        .login-overlay.hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="app">
+    <!-- LOGIN OVERLAY -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <span class="mascot">🧸</span>
+            <h2>Halo, siapa namamu?</h2>
+            <p>Isi namamu dulu ya sebelum mulai bermain!</p>
+            <input type="text" id="usernameInput" class="login-input" placeholder="Tulis namamu di sini..." maxlength="20">
+            <div class="login-error" id="loginError"></div>
+            <button class="action-btn" id="startBtn">🚀 Mulai Bermain</button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="game-header">
+        <div class="mascot-area">
+            <span class="mascot">🧸</span>
+            <span class="mascot-speech" id="mascotSpeech">Ayo belajar!</span>
+        </div>
+        <div class="score-area">
+            <span class="user-badge" id="userBadge"></span>
+            ⭐ Skor <span id="scoreDisplay">0</span>
+            <div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        </div>
+    </div>
+
+    <!-- Level Tabs -->
+    <div class="level-tabs" id="levelTabs">
+        <button class="level-btn active" data-level="0">🔷 Kenali Bentuk</button>
+        <button class="level-btn" data-level="1">🔎 Cari di Sekitar</button>
+        <button class="level-btn" data-level="2">🧮 Hitung Bentuk</button>
+        <button class="level-btn" data-level="3">⭐ Tantangan Campuran</button>
+        <button class="level-btn" data-level="4">📊 Dashboard Guru</button>
+    </div>
+
+    <!-- Game Panel -->
+    <div class="game-panel" id="gamePanel">
+        <!-- konten dinamis -->
+    </div>
+
+    <!-- Feedback & Actions -->
+    <div class="feedback-area" id="feedbackArea">✨ Selamat bermain!</div>
+    <div class="flex-center">
+        <button class="action-btn" id="nextBtn">➡️ Lanjut</button>
+        <button class="action-btn secondary" id="resetBtn">🔄 Mulai Ulang</button>
+    </div>
+</div>
+<script>
+    // ----- GAME STATE -----
+    const MAX_SCORE = 100;
+    const state = {
+        username: null,
+        currentLevel: 0, // 0-3 game, 4 dashboard
+        score: 0,
+        totalQuestions: 0,
+        correctAnswers: 0,
+        wrongAnswers: 0,
+        levelProgress: 0, // per level
+        levelScores: [0,0,0,0],
+        levelCorrect: [0,0,0,0],
+        levelWrong: [0,0,0,0],
+        levelTotal: [0,0,0,0],
+        // data siswa (dashboard)
+        students: [
+            { name: 'Alya', scores: [80,70,90,85] },
+            { name: 'Bima', scores: [60,75,65,70] },
+            { name: 'Cinta', scores: [95,90,85,95] },
+        ],
+        // current question
+        qIndex: 0,
+        questions: [],
+        answered: false,
+        timerStart: null,
+        elapsed: 0,
+    };
+
+    // ----- MASCOT SPEECH -----
+    function setMascot(text) {
+        document.getElementById('mascotSpeech').textContent = text;
+    }
+
+    // ----- LEVEL DATA -----
+    // Diperluas: sekarang mencakup 8 bangun datar berbeda, bukan cuma 4
+    const shapeNames = ['persegi', 'persegi panjang', 'segitiga', 'lingkaran', 'belah ketupat', 'jajar genjang', 'trapesium', 'segi lima', 'segi enam'];
+    const shapeExamples = {
+        persegi: ['ubin', 'buku', 'kotak'],
+        'persegi panjang': ['pintu', 'papan tulis', 'buku tulis'],
+        segitiga: ['atap rumah', 'rambu segitiga', 'pizza potong'],
+        lingkaran: ['jam dinding', 'piring', 'roda'],
+        'belah ketupat': ['layang-layang hias', 'motif ketupat', 'papan rambu jalan'],
+        'jajar genjang': ['permukaan tangga miring', 'ubin dekorasi', 'bentuk atap serong'],
+        trapesium: ['ember', 'wadah pot bunga', 'sisi jembatan'],
+        'segi lima': ['rumah adat panggung', 'papan tanda', 'markas Pentagon'],
+        'segi enam': ['sarang lebah', 'mur baut', 'ubin lantai heksagon'],
+    };
+    // helper: ikon sederhana tiap bangun datar
+    function getShapeIcon(shape) {
+        const map = {
+            persegi: '⬜',
+            'persegi panjang': '▭',
+            segitiga: '△',
+            lingkaran: '○',
+            'belah ketupat': '◇',
+            'jajar genjang': '▱',
+            trapesium: '⏢',
+            'segi lima': '⬠',
+            'segi enam': '⬡',
+        };
+        return map[shape] || '?';
+    }
+
+    // generate questions for each level
+    function generateQuestions(level) {
+        const qs = [];
+        if (level === 0) { // Kenali Bentuk
+            const shapes = [...shapeNames];
+            shapes.forEach(s => {
+                const wrongPool = shapeNames.filter(x => x !== s);
+                const options = shuffle([s, ...shuffle(wrongPool).slice(0,3)]);
+                qs.push({
+                    type: 'recognize',
+                    question: `Bangun datar apakah ini? ${getShapeIcon(s)}`,
+                    options: options,
+                    correct: s,
+                    hint: `Ciri: ${s}`
+                });
+            });
+            // tambah ciri-ciri bangun datar
+            qs.push({
+                type: 'recognize',
+                question: 'Bangun datar dengan 4 sisi sama panjang dan 4 sudut siku-siku?',
+                options: shuffle(['persegi','persegi panjang','belah ketupat','trapesium']),
+                correct: 'persegi',
+            });
+            qs.push({
+                type: 'recognize',
+                question: 'Bangun datar yang hanya punya 1 sisi lengkung?',
+                options: shuffle(['lingkaran','segitiga','segi enam','trapesium']),
+                correct: 'lingkaran',
+            });
+            qs.push({
+                type: 'recognize',
+                question: 'Bangun datar dengan 6 sisi sama panjang, seperti sarang lebah?',
+                options: shuffle(['segi enam','segi lima','persegi','jajar genjang']),
+                correct: 'segi enam',
+            });
+            qs.push({
+                type: 'recognize',
+                question: 'Bangun datar dengan sepasang sisi sejajar yang panjangnya berbeda?',
+                options: shuffle(['trapesium','persegi','lingkaran','segi lima']),
+                correct: 'trapesium',
+            });
+            qs.push({
+                type: 'recognize',
+                question: 'Bangun datar dengan 5 sisi sama panjang?',
+                options: shuffle(['segi lima','segi enam','belah ketupat','jajar genjang']),
+                correct: 'segi lima',
+            });
+        } else if (level === 1) { // Cari di Sekitarku
+            const items = [
+                { shape: 'lingkaran', example: 'jam dinding' },
+                { shape: 'persegi panjang', example: 'pintu' },
+                { shape: 'segitiga', example: 'atap rumah' },
+                { shape: 'persegi', example: 'ubin lantai' },
+                { shape: 'lingkaran', example: 'piring' },
+                { shape: 'persegi panjang', example: 'buku tulis' },
+                { shape: 'segi enam', example: 'sarang lebah' },
+                { shape: 'trapesium', example: 'wadah pot bunga' },
+                { shape: 'belah ketupat', example: 'motif ketupat' },
+                { shape: 'jajar genjang', example: 'ubin dekorasi' },
+            ];
+            items.forEach(item => {
+                const wrongs = shapeNames.filter(s => s !== item.shape);
+                qs.push({
+                    type: 'context',
+                    question: `Benda "${item.example}" berbentuk apa?`,
+                    options: shuffle([item.shape, ...shuffle(wrongs).slice(0,3)]),
+                    correct: item.shape,
+                });
+            });
+        } else if (level === 2) { // Hitung Bentuk
+            const ops = ['+','-'];
+            for (let i=0; i<8; i++) {
+                const a = Math.floor(Math.random() * 6) + 2;
+                const b = Math.floor(Math.random() * 5) + 1;
+                const op = ops[Math.floor(Math.random()*2)];
+                let result = op === '+' ? a+b : a-b;
+                if (result < 0) { // swap
+                    const tmp = a; a = b; b = tmp; result = a-b;
+                }
+                if (result < 1) result = a+b;
+                const shape = shapeNames[Math.floor(Math.random()*shapeNames.length)];
+                const emoji = getShapeIcon(shape);
+                const wrongs = [];
+                for (let k=0; k<3; k++) {
+                    let w = result + (Math.floor(Math.random()*6)-3);
+                    if (w === result || w < 0) w = result + (k+1);
+                    wrongs.push(w);
+                }
+                const options = shuffle([result, ...wrongs.slice(0,3)]);
+                qs.push({
+                    type: 'count',
+                    question: `Hitung: ${a} ${emoji} ${op} ${b} ${emoji} = ?`,
+                    options: options.map(String),
+                    correct: String(result),
+                    shape: shape,
+                });
+            }
+        } else if (level === 3) { // Tantangan Campuran
+            // gabungan
+            const qs1 = generateQuestions(0).slice(0,3);
+            const qs2 = generateQuestions(1).slice(0,3);
+            const qs3 = generateQuestions(2).slice(0,3);
+            const mix = shuffle([...qs1, ...qs2, ...qs3]);
+            return mix.slice(0,9);
+        }
+        return qs;
+    }
+
+    function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length-1; i>0; i--) {
+            const j = Math.floor(Math.random()*(i+1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    // ----- SCORE HELPERS -----
+    function addScore(delta) {
+        state.score += delta;
+        if (state.score > MAX_SCORE) state.score = MAX_SCORE;
+        if (state.score < 0) state.score = 0;
+        document.getElementById('scoreDisplay').textContent = state.score;
+    }
+
+    // ----- RENDER GAME -----
+    function renderGame() {
+        const level = state.currentLevel;
+        if (level === 4) { renderDashboard(); return; }
+        // load questions if empty
+        if (state.questions.length === 0 || state.levelProgress === 0) {
+            state.questions = generateQuestions(level);
+            state.qIndex = 0;
+            state.levelProgress = 0;
+            state.answered = false;
+            state.timerStart = Date.now();
+        }
+        const q = state.questions[state.qIndex];
+        if (!q) {
+            // level selesai
+            showLevelComplete();
+            return;
+        }
+        const panel = document.getElementById('gamePanel');
+        let html = `<div class="question-box">${q.question}</div>`;
+        html += `<div class="options-grid">`;
+        q.options.forEach(opt => {
+            const label = typeof opt === 'string' ? opt : String(opt);
+            html += `<div class="option-item" data-value="${label}" onclick="handleAnswer('${label}')">
+                <span>${label}</span>
+            </div>`;
+        });
+        html += `</div>`;
+        panel.innerHTML = html;
+        document.getElementById('feedbackArea').innerHTML = '🤔 Pilih jawabanmu!';
+        setMascot('Coba pilih salah satu!');
+        state.answered = false;
+        updateProgress();
+    }
+
+    function handleAnswer(val) {
+        if (state.answered) return;
+        const q = state.questions[state.qIndex];
+        if (!q) return;
+        const isCorrect = (val === q.correct);
+        state.answered = true;
+        state.totalQuestions++;
+        if (isCorrect) {
+            addScore(10);
+            state.correctAnswers++;
+            state.levelCorrect[state.currentLevel] = (state.levelCorrect[state.currentLevel]||0)+1;
+            document.getElementById('feedbackArea').innerHTML = '✅ Benar! 🌟 +10 poin';
+            setMascot('Hebat! 👍');
+        } else {
+            addScore(-10);
+            state.wrongAnswers++;
+            state.levelWrong[state.currentLevel] = (state.levelWrong[state.currentLevel]||0)+1;
+            document.getElementById('feedbackArea').innerHTML = `❌ Kurang tepat, -10 poin. Jawaban benar: ${q.correct}. Semangat 💪`;
+            setMascot('Yuk coba lebih teliti!');
+        }
+        state.levelTotal[state.currentLevel] = (state.levelTotal[state.currentLevel]||0)+1;
+        updateProgress();
+    }
+
+    function nextQuestion() {
+        if (!state.answered) return;
+        state.qIndex++;
+        if (state.qIndex >= state.questions.length) {
+            // level selesai
+            showLevelComplete();
+        } else {
+            renderGame();
+        }
+    }
+
+    function showLevelComplete() {
+        const panel = document.getElementById('gamePanel');
+        const correct = state.levelCorrect[state.currentLevel]||0;
+        const total = state.levelTotal[state.currentLevel]||1;
+        const pct = Math.round((correct/total)*100);
+        let badge = '';
+        if (pct >= 90) badge = '🏆 Ahli Bangun Datar';
+        else if (pct >= 70) badge = '⭐ Jagoan Berhitung';
+        else badge = '💪 Terus Semangat!';
+        panel.innerHTML = `
+            <div class="summary-box">
+                <h2>🎉 Level Selesai!</h2>
+                <p>Benar: ${correct} / ${total} (${pct}%)</p>
+                <p>Skor saat ini: ${state.score} / ${MAX_SCORE}</p>
+                <span class="badge">${badge}</span>
+            </div>
+        `;
+        document.getElementById('feedbackArea').innerHTML = '✨ Keren! Lanjut ke level berikutnya?';
+        setMascot('Kamu hebat!');
+        // update level scores
+        state.levelScores[state.currentLevel] = state.score;
+        state.levelProgress = 100;
+        document.getElementById('progressFill').style.width = '100%';
+    }
+
+    function updateProgress() {
+        const total = state.questions.length || 1;
+        const done = state.qIndex;
+        const pct = Math.min(100, Math.round((done/total)*100));
+        document.getElementById('progressFill').style.width = pct + '%';
+    }
+
+    // ----- DASHBOARD -----
+    function renderDashboard() {
+        const panel = document.getElementById('gamePanel');
+        let html = `<div class="dashboard"><h2>📊 Dashboard Guru</h2>`;
+        // table siswa
+        html += `<table><tr><th>Nama</th><th>Level1</th><th>Level2</th><th>Level3</th><th>Level4</th><th>Rata2</th></tr>`;
+        state.students.forEach(s => {
+            const avg = Math.round(s.scores.reduce((a,b)=>a+b,0)/s.scores.length);
+            html += `<tr><td>${s.name}</td>${s.scores.map(sc => `<td>${sc}</td>`).join('')}<td>${avg}</td></tr>`;
+        });
+        html += `</table>`;
+        // Grafik sederhana
+        html += `<div class="bar-chart">`;
+        const labels = ['Bangun Datar','Berhitung'];
+        const data = [state.levelCorrect[0]+state.levelCorrect[1], state.levelCorrect[2]+state.levelCorrect[3]];
+        const max = Math.max(...data, 1);
+        data.forEach((val, i) => {
+            const pct = Math.round((val/max)*100);
+            html += `<div class="bar-item" style="width:${Math.max(20, pct*2)}px; background:#${i===0?'4fc3f7':'fdd835'};">${labels[i]}: ${val}</div>`;
+        });
+        html += `</div>`;
+        html += `<p>📌 Kategori: Perlu Bimbingan (<70) | Cukup (70-80) | Baik (80-90) | Sangat Baik (>90)</p>`;
+        // export
+        html += `<button class="action-btn secondary" onclick="exportData()">📋 Salin Data</button>`;
+        html += `<button class="action-btn secondary" onclick="resetAllData()">🔄 Reset Semua</button>`;
+        html += `</div>`;
+        panel.innerHTML = html;
+        document.getElementById('feedbackArea').innerHTML = '📈 Pantau perkembangan siswa';
+        setMascot('Dashboard Guru siap!');
+    }
+
+    function exportData() {
+        let text = 'Nama\tLevel1\tLevel2\tLevel3\tLevel4\tRata2\n';
+        state.students.forEach(s => {
+            const avg = Math.round(s.scores.reduce((a,b)=>a+b,0)/s.scores.length);
+            text += `${s.name}\t${s.scores.join('\t')}\t${avg}\n`;
+        });
+        navigator.clipboard?.writeText(text).then(() => alert('Data disalin! Tempel ke spreadsheet.'));
+    }
+
+    function resetAllData() {
+        if (confirm('Reset semua data siswa dan skor?')) {
+            state.students = [];
+            state.score = 0;
+            state.correctAnswers = 0;
+            state.wrongAnswers = 0;
+            state.levelCorrect = [0,0,0,0];
+            state.levelWrong = [0,0,0,0];
+            state.levelTotal = [0,0,0,0];
+            state.levelScores = [0,0,0,0];
+            document.getElementById('scoreDisplay').textContent = '0';
+            renderGame();
+        }
+    }
+
+    // ----- LEVEL SWITCHING -----
+    function switchLevel(levelIndex) {
+        state.currentLevel = levelIndex;
+        state.qIndex = 0;
+        state.questions = [];
+        state.levelProgress = 0;
+        state.answered = false;
+        // update tabs
+        document.querySelectorAll('.level-btn').forEach((btn, i) => {
+            btn.classList.toggle('active', i === levelIndex);
+        });
+        if (levelIndex === 4) {
+            renderDashboard();
+        } else {
+            renderGame();
+        }
+        document.getElementById('progressFill').style.width = '0%';
+    }
+
+    // ----- LOGIN / USERNAME -----
+    function startWithUsername() {
+        const input = document.getElementById('usernameInput');
+        const errorEl = document.getElementById('loginError');
+        const name = input.value.trim();
+        if (!name) {
+            errorEl.textContent = 'Nama tidak boleh kosong ya!';
+            input.focus();
+            return;
+        }
+        state.username = name;
+        document.getElementById('userBadge').textContent = `👤 ${name}`;
+        const overlay = document.getElementById('loginOverlay');
+        overlay.classList.add('hidden');
+        overlay.style.display = 'none'; // fallback langsung, jaga-jaga terhadap konflik CSS
+        setMascot(`Halo, ${name}! Ayo main!`);
+        switchLevel(0);
+    }
+
+    // ----- INIT -----
+    document.addEventListener('DOMContentLoaded', () => {
+        // Login overlay
+        document.getElementById('startBtn').addEventListener('click', startWithUsername);
+        document.getElementById('usernameInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') startWithUsername();
+        });
+        document.getElementById('usernameInput').focus();
+
+        // Level tabs
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (!state.username) return;
+                const level = parseInt(e.target.dataset.level);
+                switchLevel(level);
+            });
+        });
+        // Next button
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (!state.username) return;
+            nextQuestion();
+        });
+        // Reset
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (!state.username) return;
+            if (confirm('Reset permainan? Skor akan direset.')) {
+                state.score = 0;
+                state.correctAnswers = 0;
+                state.wrongAnswers = 0;
+                state.levelCorrect = [0,0,0,0];
+                state.levelWrong = [0,0,0,0];
+                state.levelTotal = [0,0,0,0];
+                state.levelScores = [0,0,0,0];
+                document.getElementById('scoreDisplay').textContent = '0';
+                switchLevel(state.currentLevel);
+            }
+        });
+        // Jangan render game sebelum username diisi
+    });
+
+    // expose for inline onclick
+    window.handleAnswer = handleAnswer;
+    window.exportData = exportData;
+    window.resetAllData = resetAllData;
+</script>
+</body>
+</html>
